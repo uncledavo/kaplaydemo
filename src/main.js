@@ -1,120 +1,59 @@
-import kaplay from "kaplay";
-// import "kaplay/global"; // uncomment if you want to use without the k. prefix
+import { app, BrowserWindow } from 'electron';
+import path from 'node:path';
+import started from 'electron-squirrel-startup';
 
-const FLOOR_HEIGHT = 48;
-const JUMP_FORCE = 800;
-const SPEED = 480;
+// Handle creating/removing shortcuts on Windows when installing/uninstalling.
+if (started) {
+  app.quit();
+}
 
-// initialize context
-kaplay();
+const createWindow = () => {
+  // Create the browser window.
+  const mainWindow = new BrowserWindow({
+    width: 800,
+    height: 600,
+    resizable: true,
+    minWidth: 400,
+    minHeight: 300,
+    webPreferences: {
+      preload: path.join(__dirname, 'preload.js'),
+    },
+  });
 
-setBackground(141, 183, 255);
+  // and load the index.html of the app.
+  if (MAIN_WINDOW_VITE_DEV_SERVER_URL) {
+    mainWindow.loadURL(MAIN_WINDOW_VITE_DEV_SERVER_URL);
+  } else {
+    mainWindow.loadFile(path.join(__dirname, `../renderer/${MAIN_WINDOW_VITE_NAME}/index.html`));
+  }
 
-// load assets
-loadSprite("bean", "/sprites/blob2.png");
+  // Open the DevTools.
+  mainWindow.webContents.openDevTools();
+};
 
-scene("game", () => {
-    // define gravity
-    setGravity(2400);
+// This method will be called when Electron has finished
+// initialization and is ready to create browser windows.
+// Some APIs can only be used after this event occurs.
+app.whenReady().then(() => {
+  createWindow();
 
-    // add a game object to screen
-    const player = add([
-        // list of components
-        sprite("bean"),
-        pos(80, 40),
-        area(),
-        body(),
-    ]);
-
-    // floor
-    add([
-        rect(width(), FLOOR_HEIGHT),
-        outline(4),
-        pos(0, height()),
-        anchor("botleft"),
-        area(),
-        body({ isStatic: true }),
-        color(132, 101, 236),
-    ]);
-
-    function jump() {
-        if (player.isGrounded()) {
-            player.jump(JUMP_FORCE);
-        }
+  // On OS X it's common to re-create a window in the app when the
+  // dock icon is clicked and there are no other windows open.
+  app.on('activate', () => {
+    if (BrowserWindow.getAllWindows().length === 0) {
+      createWindow();
     }
-
-    // jump when user press space
-    onKeyPress("space", jump);
-    onClick(jump);
-
-    function spawnTree() {
-        // add tree obj
-        add([
-            rect(48, rand(32, 96)),
-            area(),
-            outline(4),
-            pos(width(), height() - FLOOR_HEIGHT),
-            anchor("botleft"),
-            color(238, 143, 203),
-            move(LEFT, SPEED),
-            offscreen({ destroy: true }),
-            "tree",
-        ]);
-
-        // wait a random amount of time to spawn next tree
-        wait(rand(0.5, 1.5), spawnTree);
-    }
-
-    // start spawning trees
-    spawnTree();
-
-    // lose if player collides with any game obj with tag "tree"
-    player.onCollide("tree", () => {
-        // go to "lose" scene and pass the score
-        go("lose", score);
-        burp()
-    });
-
-    // keep track of score
-    let score = 0;
-
-    const scoreLabel = add([
-        text(score.toString()),
-        pos(24, 24),
-    ]);
-
-    // increment score every frame
-    onUpdate(() => {
-        score++;
-        scoreLabel.text = score.toString();
-    });
+  });
 });
 
-scene("lose", (score) => {
-    add([
-        sprite("bean"),
-        pos(width() / 2, height() / 2 - 64),
-        scale(2),
-        anchor("center"),
-    ]);
-
-    // display score
-    add([
-        text(score),
-        pos(width() / 2, height() / 2 + 64),
-        scale(2),
-        anchor("center"),
-    ]);
-    add([
-        text("please blob again"),
-        pos(width() / 2, height() / 2 + 140),
-        scale(1.5),
-        anchor("center"),
-    ]);
-
-    // go back to game with space is pressed
-    onKeyPress("space", () => go("game"));
-    onClick(() => go("game"));
+// Quit when all windows are closed, except on macOS. There, it's common
+// for applications and their menu bar to stay active until the user quits
+// explicitly with Cmd + Q.
+app.on('window-all-closed', () => {
+  if (process.platform !== 'darwin') {
+    app.quit();
+  }
 });
 
-go("game");
+// In this file you can include the rest of your app's specific main process
+// code. You can also put them in separate files and import them here.

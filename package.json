@@ -1,17 +1,37 @@
 {
-	"name": "kaplaydemo",
-	"type": "module",
-	"scripts": {
-		"build": "vite build",
-		"dev": "vite",
-		"preview": "vite preview",
-		"zip": "npm run build && mkdir -p dist && zip -r dist/game.zip dist -x \"**/.DS_Store\""
-	},
-	"dependencies": {
-		"kaplay": "^3001.0.19"
-	},
-	"devDependencies": {
-		"@types/node": "^24.3.0",
-		"vite": "^7.1.3"
-	}
+  "name": "kaplaydemo",
+  "productName": "kaplaydemo",
+  "version": "1.0.0",
+  "description": "kaplaydemo",
+  "main": ".vite/build/main.js",
+  "scripts": {
+    "start": "electron-forge start",
+    "package": "electron-forge package",
+    "make": "electron-forge make",
+    "publish": "electron-forge publish",
+    "lint": "echo \"No linting configured\""
+  },
+  "keywords": [],
+  "author": {
+    "name": "Apollo Games",
+    "email": "apollo.games.gg@gmail.com"
+  },
+  "license": "MIT",
+  "devDependencies": {
+    "@electron-forge/cli": "^7.8.3",
+    "@electron-forge/maker-deb": "^7.8.3",
+    "@electron-forge/maker-rpm": "^7.8.3",
+    "@electron-forge/maker-squirrel": "^7.8.3",
+    "@electron-forge/maker-zip": "^7.8.3",
+    "@electron-forge/plugin-auto-unpack-natives": "^7.8.3",
+    "@electron-forge/plugin-fuses": "^7.8.3",
+    "@electron-forge/plugin-vite": "^7.8.3",
+    "@electron/fuses": "^1.8.0",
+    "electron": "37.4.0",
+    "vite": "^5.4.19"
+  },
+  "dependencies": {
+    "electron-squirrel-startup": "^1.0.1",
+    "kaplay": "^3001.0.19"
+  }
 }
