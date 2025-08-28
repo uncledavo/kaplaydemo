@@ -36,7 +36,7 @@ window.addEventListener('resize', () => {
 });
 
 // load assets
-k.loadSprite("bean", "/sprites/blob2.png");
+k.loadSprite("bean", "/sprites/blob3.png");
 
 k.scene("game", () => {
     // define gravity
